@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Public Health Chatbot — Public Awareness</title>
+    <meta name="description"
+        content="AI-driven public health chatbot providing evidence-based health information for public awareness on diseases, prevention, symptoms, vaccination, hygiene, mental health, and nutrition.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --primary: #0D9488;
+            --primary-dark: #0F766E;
+            --primary-light: #99F6E4;
+            --accent: #1E3A5F;
+            --accent-light: #2D5A8E;
+            --bg-gradient-start: #F0FDFA;
+            --bg-gradient-end: #E0F2FE;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --card-border: rgba(13, 148, 136, 0.15);
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --user-msg-bg: linear-gradient(135deg, #0D9488, #0F766E);
+            --bot-msg-bg: #F0FDFA;
+            --danger: #EF4444;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 16px rgba(13, 148, 136, 0.12);
+            --shadow-lg: 0 8px 32px rgba(13, 148, 136, 0.18);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 50%, #F5F3FF 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+        }
+
+        /* ───── Header ───── */
+        .top-header {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 20px rgba(30, 58, 95, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .header-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-text h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .header-text p {
+            font-size: 12px;
+            opacity: 0.8;
+            font-weight: 300;
+            margin-top: 2px;
+        }
+
+        .language-selector select {
+            padding: 8px 14px;
+            font-size: 13px;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            outline: none;
+            transition: background 0.2s;
+        }
+
+        .language-selector select:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .language-selector select option {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* ───── Disclaimer Banner ───── */
+        .disclaimer-banner {
+            background: linear-gradient(90deg, #FEF3C7, #FDE68A);
+            color: #92400E;
+            padding: 10px 32px;
+            font-size: 12.5px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #F59E0B33;
+        }
+
+        .disclaimer-banner span.icon {
+            font-size: 16px;
+        }
+
+        /* ───── Main Layout ───── */
+        .container {
+            display: flex;
+            max-width: 1200px;
+            margin: 24px auto;
+            padding: 0 24px;
+            gap: 24px;
+            height: calc(100vh - 170px);
+        }
+
+        /* ───── Sidebar ───── */
+        .sidebar {
+            flex: 0 0 320px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            backdrop-filter: blur(20px);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: 20px 20px 14px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .sidebar-header h2 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-header h2::before {
+            content: '🩺';
+            font-size: 20px;
+        }
+
+        .sidebar-header p {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        #faq-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        #faq-list::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        #faq-list::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 10px;
+        }
+
+        .faq-question {
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, #F0FDFA, #E0F2FE);
+            border: 1px solid transparent;
+            cursor: pointer;
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: var(--text-primary);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            padding-left: 36px;
+        }
+
+        .faq-question::before {
+            content: '💬';
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            font-size: 14px;
+        }
+
+        .faq-question:hover {
+            background: linear-gradient(135deg, #CCFBF1, #BAE6FD);
+            border-color: var(--primary);
+            transform: translateX(4px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid var(--card-border);
+        }
+
+        #login-button {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        #login-button::before {
+            content: '🔒';
+            font-size: 14px;
+        }
+
+        #login-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(30, 58, 95, 0.3);
+        }
+
+        /* ───── Chat Container ───── */
+        .chat-container {
+            flex: 1;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            backdrop-filter: blur(20px);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-avatar {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: white;
+            box-shadow: 0 2px 8px rgba(13, 148, 136, 0.3);
+        }
+
+        .chat-header-text h2 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .chat-header-text p {
+            font-size: 12px;
+            color: var(--primary);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .chat-header-text p::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            background: #22C55E;
+            border-radius: 50%;
+            display: inline-block;
+            animation: glow 2s infinite;
+        }
+
+        @keyframes glow {
+
+            0%,
+            100% {
+                opacity: 1;
+                box-shadow: 0 0 4px #22C55E;
+            }
+
+            50% {
+                opacity: 0.5;
+                box-shadow: 0 0 8px #22C55E;
+            }
+        }
+
+        /* ───── Chat Messages ───── */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 10px;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .welcome-message .welcome-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .welcome-message h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .welcome-message p {
+            font-size: 13px;
+            line-height: 1.6;
+            max-width: 360px;
+            margin: 0 auto;
+        }
+
+        .message {
+            max-width: 78%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.6;
+            animation: msgIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            word-wrap: break-word;
+        }
+
+        @keyframes msgIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: var(--user-msg-bg);
+            color: white;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
+        }
+
+        .message.bot {
+            align-self: flex-start;
+            background: var(--bot-msg-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--card-border);
+            border-bottom-left-radius: 4px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .message.error {
+            align-self: center;
+            background: #FEF2F2;
+            color: var(--danger);
+            border: 1px solid #FECACA;
+            font-size: 13px;
+            border-radius: var(--radius-sm);
+        }
+
+        /* Markdown Styling within messages */
+        .message p {
+            margin-bottom: 8px;
+        }
+
+        .message p:last-child {
+            margin-bottom: 0;
+        }
+
+        .message ul,
+        .message ol {
+            margin-left: 20px;
+            margin-bottom: 8px;
+        }
+
+        .message li {
+            margin-bottom: 4px;
+        }
+
+        .message strong {
+            font-weight: 700;
+            color: inherit;
+        }
+
+        .message h3 {
+            font-size: 15px;
+            margin: 12px 0 6px;
+            color: inherit;
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 14px 18px;
+            align-self: flex-start;
+            background: var(--bot-msg-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            border-bottom-left-radius: 4px;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+            opacity: 0.4;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+
+            0%,
+            100% {
+                opacity: 0.4;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        /* ───── Input Area ───── */
+        .input-area {
+            padding: 16px 20px;
+            border-top: 1px solid var(--card-border);
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: white;
+            border: 2px solid var(--card-border);
+            border-radius: 50px;
+            padding: 6px 6px 6px 20px;
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+
+        .input-container:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.1);
+        }
+
+        #user-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-primary);
+            background: transparent;
+        }
+
+        #user-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        #voice-button,
+        #send-button {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s;
+            flex-shrink: 0;
+        }
+
+        #voice-button {
+            background: #FFF7ED;
+            color: #EA580C;
+        }
+
+        #voice-button:hover {
+            background: #FFEDD5;
+            transform: scale(1.08);
+        }
+
+        #voice-button.listening {
+            background: #EA580C;
+            color: white;
+            animation: pulseBtn 1.2s infinite;
+        }
+
+        @keyframes pulseBtn {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 0 10px rgba(234, 88, 12, 0);
+            }
+        }
+
+        #send-button {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 2px 8px rgba(13, 148, 136, 0.3);
+        }
+
+        #send-button:hover {
+            transform: scale(1.08);
+            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.4);
+        }
+
+        #location-button {
+            background: #F0FDF4;
+            color: #16A34A;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s;
+            flex-shrink: 0;
+        }
+
+        #location-button:hover {
+            background: #DCFCE7;
+            transform: scale(1.08);
+        }
+
+        .facility-card {
+            background: white;
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            margin-top: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .facility-name {
+            font-weight: 700;
+            color: var(--primary-dark);
+            font-size: 14px;
+        }
+
+        .facility-info {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .facility-link {
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 11px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        #send-button:active {
+            transform: scale(0.95);
+        }
+
+        /* ───── Quick Health Topics ───── */
+        .quick-topics {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .quick-topic-btn {
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--card-border);
+            background: white;
+            color: var(--primary-dark);
+            font-size: 12px;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .quick-topic-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        /* ───── Responsive ───── */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                height: auto;
+            }
+
+            .sidebar {
+                flex: none;
+                max-height: 250px;
+            }
+
+            .chat-container {
+                min-height: 500px;
+            }
+
+            .top-header {
+                padding: 12px 16px;
+            }
+
+            .header-text h1 {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="top-header">
+        <div class="header-brand">
+            <div class="header-icon">🏥</div>
+            <div class="header-text">
+                <h1>AI Public Health Assistant</h1>
+                <p>Empowering Public Awareness with AI-Driven Health Information</p>
+            </div>
+        </div>
+        <div class="language-selector">
+            <select id="language-dropdown">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+                <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                <option value="te">తెలుగు (Telugu)</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+                <option value="ml">മലയാളം (Malayalam)</option>
+                <option value="bn">বাংলা (Bengali)</option>
+                <option value="gu">ગુજરાતી (Gujarati)</option>
+                <option value="mr">मराठी (Marathi)</option>
+                <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+                <option value="or">ଓଡ଼ିଆ (Odia)</option>
+                <option value="as">অসমীয়া (Assamese)</option>
+                <option value="ur">اردو (Urdu)</option>
+                <option value="fr">Français (French)</option>
+                <option value="es">Español (Spanish)</option>
+                <option value="de">Deutsch (German)</option>
+                <option value="zh">中文 (Chinese)</option>
+                <option value="ja">日本語 (Japanese)</option>
+                <option value="ko">한국어 (Korean)</option>
+                <option value="ar">العربية (Arabic)</option>
+                <option value="ru">Русский (Russian)</option>
+                <option value="pt">Português (Portuguese)</option>
+                <option value="it">Italiano (Italian)</option>
+            </select>
+        </div>
+    </header>
+
+    <!-- Disclaimer -->
+    <div class="disclaimer-banner">
+        <span class="icon">⚠️</span>
+        <span>This chatbot provides general health awareness information only. Always consult a qualified healthcare
+            professional for diagnosis and treatment.</span>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2 id="faq-title">Common Health Topics</h2>
+                <p>Click a topic to get instant health information</p>
+            </div>
+            <div id="faq-list"></div>
+            <div class="sidebar-footer">
+                <button id="login-button" onclick="location.href='/login'">Health Admin Login</button>
+            </div>
+        </aside>
+
+        <!-- Chat -->
+        <main class="chat-container">
+            <div class="chat-header">
+                <div class="chat-avatar">⚕️</div>
+                <div class="chat-header-text">
+                    <h2 id="chat-title">Health Assistant</h2>
+                    <p>Online — Ready to help</p>
+                </div>
+            </div>
+
+            <div id="chat-messages" class="chat-messages">
+                <div class="welcome-message">
+                    <span class="welcome-icon">🩺</span>
+                    <h3>Welcome to the Public Health Assistant</h3>
+                    <p>Ask me about diseases, symptoms, prevention, vaccination, hygiene, mental health, nutrition, or
+                        any public health topic.</p>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <div class="input-container">
+                    <input type="text" id="user-input" placeholder="Ask a health question..." autocomplete="off">
+                    <button id="location-button" title="Find Healthcare Near Me">📍</button>
+                    <button id="voice-button" title="Voice Input">🎤</button>
+                    <button id="send-button" title="Send">➤</button>
+                </div>
+                <div class="quick-topics">
+                    <button class="quick-topic-btn" onclick="askQuick('What are symptoms of diabetes?')">🩸
+                        Diabetes</button>
+                    <button class="quick-topic-btn" onclick="askQuick('How to prevent heart disease?')">❤️ Heart
+                        Health</button>
+                    <button class="quick-topic-btn" onclick="askQuick('Benefits of vaccination')">💉
+                        Vaccination</button>
+                    <button class="quick-topic-btn" onclick="askQuick('Mental health tips')">🧠 Mental Health</button>
+                    <button class="quick-topic-btn" onclick="askQuick('Healthy nutrition tips')">🥗 Nutrition</button>
+                    <button class="quick-topic-btn" style="background: var(--primary); color: white;" onclick="findNearestHospitals()">🏥 Find Nearest Hospital</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Translations for static UI elements
+        const translations = {
+            en: { faqTitle: "Common Health Topics", chatTitle: "Health Assistant", loginButton: "Health Admin Login", sendButton: "➤", placeholder: "Ask a health question..." },
+            hi: { faqTitle: "स्वास्थ्य विषय", chatTitle: "स्वास्थ्य सहायक", loginButton: "स्वास्थ्य प्रशासक लॉगिन", sendButton: "➤", placeholder: "स्वास्थ्य प्रश्न पूछें..." },
+            kn: { faqTitle: "ಆರೋಗ್ಯ ವಿಷಯಗಳು", chatTitle: "ಆರೋಗ್ಯ ಸಹಾಯಕ", loginButton: "ಆರೋಗ್ಯ ನಿರ್ವಹಣೆ ಲಾಗಿನ್", sendButton: "➤", placeholder: "ಆರೋಗ್ಯ ಪ್ರಶ್ನೆ ಕೇಳಿ..." },
+            te: { faqTitle: "ఆరోగ్య అంశాలు", chatTitle: "ఆరోగ్య సహాయకుడు", loginButton: "ఆరోగ్య అడ్మిన్ లాగిన్", sendButton: "➤", placeholder: "ఆరోగ్య ప్రశ్న అడగండి..." },
+            ta: { faqTitle: "சுகாதார தலைப்புகள்", chatTitle: "சுகாதார உதவியாளர்", loginButton: "சுகாதார நிர்வாகி உள்நுழைவு", sendButton: "➤", placeholder: "சுகாதார கேள்வி கேளுங்கள்..." },
+            ml: { faqTitle: "ആരോഗ്യ വിഷയങ്ങൾ", chatTitle: "ആരോഗ്യ സഹായി", loginButton: "ആരോഗ്യ അഡ്മിൻ ലോഗിൻ", sendButton: "➤", placeholder: "ആരോഗ്യ ചോദ്യം ചോദിക്കുക..." },
+            bn: { faqTitle: "স্বাস্থ্য বিষয়", chatTitle: "স্বাস্থ্য সহায়ক", loginButton: "স্বাস্থ্য অ্যাডমিন লগইন", sendButton: "➤", placeholder: "স্বাস্থ্য প্রশ্ন জিজ্ঞাসা করুন..." },
+            gu: { faqTitle: "આરોગ્ય વિષયો", chatTitle: "આરોગ્ય સહાયક", loginButton: "આરોગ્ય એડમિન લોગિન", sendButton: "➤", placeholder: "આરોગ્ય પ્રશ્ન પૂછો..." },
+            mr: { faqTitle: "आरोग्य विषय", chatTitle: "आरोग्य सहाय्यक", loginButton: "आरोग्य प्रशासन लॉगिन", sendButton: "➤", placeholder: "आरोग्य प्रश्न विचारा..." },
+            pa: { faqTitle: "ਸਿਹਤ ਵਿਸ਼ੇ", chatTitle: "ਸਿਹਤ ਸਹਾਇਕ", loginButton: "ਸਿਹਤ ਐਡਮਿਨ ਲਾਗਇਨ", sendButton: "➤", placeholder: "ਸਿਹਤ ਸਵਾਲ ਪੁੱਛੋ..." },
+            or: { faqTitle: "ସ୍ୱାସ୍ଥ୍ୟ ବିଷୟ", chatTitle: "ସ୍ୱାସ୍ଥ୍ୟ ସହାୟକ", loginButton: "ସ୍ୱାସ୍ଥ୍ୟ ପ୍ରଶାସକ ଲଗଇନ୍", sendButton: "➤", placeholder: "ସ୍ୱାସ୍ଥ୍ୟ ପ୍ରଶ୍ନ ପଚାରନ୍ତୁ..." },
+            as: { faqTitle: "স্বাস্থ্য বিষয়", chatTitle: "স্বাস্থ্য সহায়ক", loginButton: "স্বাস্থ্য এডমিন লগইন", sendButton: "➤", placeholder: "স্বাস্থ্য প্ৰশ্ন সুধিয়ক..." },
+            ur: { faqTitle: "صحت کے موضوعات", chatTitle: "صحت معاون", loginButton: "صحت ایڈمن لاگ ان", sendButton: "➤", placeholder: "صحت کا سوال پوچھیں..." },
+            fr: { faqTitle: "Sujets de Santé", chatTitle: "Assistant Santé", loginButton: "Connexion Admin Santé", sendButton: "➤", placeholder: "Posez une question santé..." },
+            es: { faqTitle: "Temas de Salud", chatTitle: "Asistente de Salud", loginButton: "Admin Salud", sendButton: "➤", placeholder: "Haga una pregunta de salud..." },
+            de: { faqTitle: "Gesundheitsthemen", chatTitle: "Gesundheitsassistent", loginButton: "Gesundheits-Admin", sendButton: "➤", placeholder: "Gesundheitsfrage stellen..." },
+            zh: { faqTitle: "健康话题", chatTitle: "健康助手", loginButton: "健康管理员登录", sendButton: "➤", placeholder: "提出健康问题..." },
+            ja: { faqTitle: "健康トピック", chatTitle: "健康アシスタント", loginButton: "健康管理者ログイン", sendButton: "➤", placeholder: "健康に関する質問..." },
+            ko: { faqTitle: "건강 주제", chatTitle: "건강 도우미", loginButton: "건강 관리자 로그인", sendButton: "➤", placeholder: "건강 질문을 하세요..." },
+            ar: { faqTitle: "مواضيع صحية", chatTitle: "مساعد الصحة", loginButton: "تسجيل دخول المسؤول", sendButton: "➤", placeholder: "اسأل سؤال صحي..." },
+            ru: { faqTitle: "Темы здоровья", chatTitle: "Помощник здоровья", loginButton: "Вход для администратора", sendButton: "➤", placeholder: "Задайте вопрос о здоровье..." },
+            pt: { faqTitle: "Tópicos de Saúde", chatTitle: "Assistente de Saúde", loginButton: "Login Admin Saúde", sendButton: "➤", placeholder: "Faça uma pergunta de saúde..." },
+            it: { faqTitle: "Argomenti di Salute", chatTitle: "Assistente Sanitario", loginButton: "Accesso Admin Salute", sendButton: "➤", placeholder: "Fai una domanda sulla salute..." }
+        };
+
+        // Cache for storing translations
+        const translationCache = {};
+        let selectedLanguage = 'en';
+
+        // DOM Elements
+        const faqList = document.getElementById('faq-list');
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+        const languageDropdown = document.getElementById('language-dropdown');
+        const voiceButton = document.getElementById('voice-button');
+        const locationButton = document.getElementById('location-button');
+
+        // Quick topic click
+        function askQuick(question) {
+            userInput.value = question;
+            sendMessage();
+        }
+
+        // Translation via backend (Gemini)
+        async function translateText(text, targetLanguage) {
+            if (targetLanguage === 'en' || !text?.trim()) return text;
+
+            const cacheKey = `${text}_${targetLanguage}`;
+            if (translationCache[cacheKey]) return translationCache[cacheKey];
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: `Translate the following text to ${targetLanguage} language. Only respond with the translation, nothing else: ${text}` })
+                });
+
+                if (!response.ok) return text;
+                const data = await response.json();
+                const translation = data.response?.trim() || text;
+                translationCache[cacheKey] = translation;
+                return translation;
+            } catch {
+                return text;
+            }
+        }
+
+        // FAQ handling
+        async function loadFAQs() {
+            try {
+                const response = await fetch('/api/faqs');
+                if (!response.ok) throw new Error("Error fetching FAQs");
+
+                const faqs = await response.json();
+                faqList.innerHTML = '';
+
+                faqs.forEach(faq => {
+                    const questionElement = document.createElement('div');
+                    questionElement.classList.add('faq-question');
+                    questionElement.textContent = faq.question;
+                    questionElement.dataset.originalText = faq.question;
+                    questionElement.addEventListener('click', () => {
+                        userInput.value = faq.question;
+                        sendMessage();
+                    });
+                    faqList.appendChild(questionElement);
+                });
+            } catch (error) {
+                console.error('Error loading FAQs:', error);
+                faqList.innerHTML = '<div style="padding:16px;color:#64748B;font-size:13px;text-align:center;">No health topics available yet. Start chatting to build the knowledge base!</div>';
+            }
+        }
+
+        async function translateFAQs(language) {
+            const faqElements = faqList.querySelectorAll('.faq-question');
+            if (!faqElements.length) return;
+
+            for (const faqEl of faqElements) {
+                try {
+                    const translated = await translateText(faqEl.dataset.originalText, language);
+                    faqEl.textContent = translated;
+                } catch {
+                    faqEl.textContent = faqEl.dataset.originalText;
+                }
+            }
+        }
+
+        // UI Language Update
+        async function updateLanguage(language) {
+            selectedLanguage = language;
+            const translation = translations[language];
+            if (!translation) return;
+
+            document.getElementById('faq-title').textContent = translation.faqTitle;
+            document.getElementById('chat-title').textContent = translation.chatTitle;
+            document.getElementById('login-button').textContent = translation.loginButton;
+            userInput.placeholder = translation.placeholder;
+
+            if (recognition) {
+                recognition.lang = getLanguageCode(language);
+            }
+
+            await translateFAQs(language);
+        }
+
+        // Chat functionality
+        function clearWelcome() {
+            const welcome = chatMessages.querySelector('.welcome-message');
+            if (welcome) welcome.remove();
+        }
+
+        function appendMessage(text, sender) {
+            clearWelcome();
+            const messageElement = document.createElement('div');
+            messageElement.classList.add('message', sender);
+
+            if (sender === 'bot') {
+                // Render Markdown for bot messages
+                messageElement.innerHTML = marked.parse(text);
+            } else {
+                messageElement.textContent = text;
+            }
+
+            chatMessages.appendChild(messageElement);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTyping() {
+            clearWelcome();
+            const typing = document.createElement('div');
+            typing.classList.add('typing-indicator');
+            typing.id = 'typing-indicator';
+            typing.innerHTML = '<span></span><span></span><span></span>';
+            chatMessages.appendChild(typing);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTyping() {
+            const typing = document.getElementById('typing-indicator');
+            if (typing) typing.remove();
+        }
+
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (message === '') return;
+
+            // Trigger Healthcare Finder if keywords match
+            const lowerMsg = message.toLowerCase();
+            if (lowerMsg.includes('hospital') || lowerMsg.includes('clinic') || lowerMsg.includes('healthcare') || lowerMsg.includes('near me')) {
+                if (lowerMsg.includes('near me') || lowerMsg.includes('nearby')) {
+                    appendMessage(message, 'user');
+                    userInput.value = '';
+                    findHealthcare();
+                    return;
+                }
+            }
+
+            appendMessage(message, 'user');
+            userInput.value = '';
+            showTyping();
+
+            try {
+                const translatedMessage = selectedLanguage !== 'en'
+                    ? await translateText(message, 'en')
+                    : message;
+
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: translatedMessage }),
+                });
+
+                hideTyping();
+
+                if (!response.ok) throw new Error("Error communicating with bot");
+                const data = await response.json();
+
+                const translatedResponse = selectedLanguage !== 'en'
+                    ? await translateText(data.response, selectedLanguage)
+                    : data.response;
+
+                appendMessage(translatedResponse, 'bot');
+            } catch (error) {
+                hideTyping();
+                console.error('Error:', error);
+                appendMessage('Sorry, an error occurred. Please try again.', 'error');
+            }
+        }
+
+        // Healthcare Finder Logic
+        async function findNearestHospitals() {
+            appendMessage("Looking for the nearest hospitals...", 'user');
+            showTyping();
+
+            if (!navigator.geolocation) {
+                hideTyping();
+                appendMessage("Geolocation is not supported by your browser.", 'error');
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(async (position) => {
+                const { latitude, longitude } = position.coords;
+                fetchHospitals(latitude, longitude);
+            }, (error) => {
+                hideTyping();
+                alert("Location Access Required: Please enable location permissions in your browser settings to find hospitals near you. \n\nAlternatively, you can manually type your city name.");
+                appendMessage("Location access is disabled. Please type the name of your city to find nearby hospitals.", 'bot');
+                userInput.placeholder = "Type your city name...";
+                userInput.focus();
+                
+                const originalOnKeyPress = userInput.onkeypress;
+                userInput.onkeypress = (e) => {
+                    if (e.key === 'Enter') {
+                        const cityName = userInput.value.trim();
+                        if (cityName) {
+                            userInput.placeholder = "Ask a health question...";
+                            userInput.onkeypress = originalOnKeyPress;
+                            appendMessage(`Searching for hospitals in ${cityName}...`, 'user');
+                            userInput.value = '';
+                            fetchHospitals(null, null, cityName);
+                        }
+                    }
+                };
+            });
+        }
+
+        async function fetchHospitals(lat, lon, city = null) {
+            showTyping();
+            try {
+                const response = await fetch('/get_hospitals', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lat, lon, city })
+                });
+
+                hideTyping();
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || "Failed to fetch hospitals");
+                }
+
+                const hospitals = await response.json();
+                if (hospitals.length === 0) {
+                    appendMessage(city ? `No hospitals found in ${city}.` : "No hospitals found within 5km.", 'bot');
+                    return;
+                }
+
+                appendMessage(city ? `I found these hospitals in ${city}:` : `I found these hospitals near you:`, 'bot');
+                
+                hospitals.forEach(h => {
+                    const card = document.createElement('div');
+                    card.className = 'facility-card';
+                    card.innerHTML = `
+                        <div class="facility-name">🏥 ${h.name}</div>
+                        <div class="facility-info"><b>Distance:</b> ${h.distance} km away</div>
+                        <div style="margin-top: 10px;">
+                            <a href="https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lon}" target="_blank" class="facility-link" style="background: var(--primary); color: white; padding: 5px 10px; border-radius: 5px; text-decoration: none;">Get Directions</a>
+                        </div>
+                    `;
+                    chatMessages.appendChild(card);
+                });
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            } catch (error) {
+                hideTyping();
+                appendMessage(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function findHealthcare(lat = null, lon = null, city = null) {
+            showTyping();
+
+            try {
+                if (!lat && !lon && !city) {
+                    // Try Geolocation
+                    if (navigator.geolocation) {
+                        navigator.geolocation.getCurrentPosition(
+                            (position) => {
+                                findHealthcare(position.coords.latitude, position.coords.longitude);
+                            },
+                            () => {
+                                // Fallback to asking for city
+                                hideTyping();
+                                appendMessage("I couldn't access your GPS location. Please type the name of your city to find nearby healthcare facilities.", 'bot');
+                                userInput.placeholder = "Type your city name...";
+                                userInput.onkeypress = (e) => {
+                                    if (e.key === 'Enter') {
+                                        const cityName = userInput.value.trim();
+                                        if (cityName) {
+                                            userInput.placeholder = "Ask a health question...";
+                                            userInput.onkeypress = originalKeyPress;
+                                            appendMessage(`Searching in ${cityName}...`, 'user');
+                                            userInput.value = '';
+                                            findHealthcare(null, null, cityName);
+                                        }
+                                    }
+                                };
+                            }
+                        );
+                        return; // Wait for callback
+                    } else {
+                        appendMessage("Geolocation is not supported by your browser. Please type your city name.", 'bot');
+                        return;
+                    }
+                }
+
+                const response = await fetch('/api/nearby_healthcare', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lat, lon, city })
+                });
+
+                hideTyping();
+                const data = await response.json();
+
+                if (data.error) {
+                    appendMessage(`Error: ${data.error}`, 'error');
+                    return;
+                }
+
+                if (!data.facilities || data.facilities.length === 0) {
+                    appendMessage("I couldn't find any healthcare facilities in that area.", 'bot');
+                    return;
+                }
+
+                appendMessage(`I found ${data.facilities.length} healthcare facilities nearby:`, 'bot');
+
+                data.facilities.forEach(f => {
+                    const card = document.createElement('div');
+                    card.className = 'facility-card';
+                    card.innerHTML = `
+                        <div class="facility-name">🏥 ${f.name}</div>
+                        <div class="facility-info"><b>Type:</b> ${f.type}</div>
+                        <div class="facility-info"><b>Address:</b> ${f.address}</div>
+<a href="https://www.google.com/maps?q=${f.lat},${f.lng}" target="_blank" class="facility-link">📍 View on Maps ↗</a>                    `;
+                    chatMessages.appendChild(card);
+                });
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            } catch (error) {
+                hideTyping();
+                appendMessage("Failed to fetch healthcare facilities. Please try again later.", 'error');
+            }
+        }
+
+        const originalKeyPress = (e) => {
+            if (e.key === 'Enter') sendMessage();
+        };
+
+        // Speech Recognition
+        let recognition = null;
+
+        function getLanguageCode(language) {
+            const languageCodes = {
+                'en': 'en-US', 'hi': 'hi-IN', 'kn': 'kn-IN', 'te': 'te-IN',
+                'ta': 'ta-IN', 'ml': 'ml-IN', 'bn': 'bn-IN', 'gu': 'gu-IN',
+                'mr': 'mr-IN', 'pa': 'pa-IN', 'or': 'or-IN', 'as': 'as-IN',
+                'ur': 'ur-IN', 'fr': 'fr-FR', 'es': 'es-ES', 'de': 'de-DE',
+                'zh': 'zh-CN', 'ja': 'ja-JP', 'ko': 'ko-KR', 'ar': 'ar-SA',
+                'ru': 'ru-RU', 'pt': 'pt-PT', 'it': 'it-IT'
+            };
+            return languageCodes[language] || 'en-US';
+        }
+
+        function initializeSpeechRecognition() {
+            if (!('SpeechRecognition' in window) && !('webkitSpeechRecognition' in window)) {
+                voiceButton.style.display = 'none';
+                return;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = getLanguageCode(selectedLanguage);
+
+            recognition.onresult = async (event) => {
+                const voiceInput = event.results[0][0].transcript;
+                userInput.value = voiceInput;
+                sendMessage();
+                voiceButton.classList.remove('listening');
+            };
+
+            recognition.onerror = (event) => {
+                voiceButton.classList.remove('listening');
+                const errorMessages = {
+                    'no-speech': 'No speech detected. Please try again.',
+                    'audio-capture': 'Microphone not found. Check your settings.',
+                    'not-allowed': 'Microphone access denied. Please allow in browser settings.',
+                    'network': 'Network error. Please check your connection.'
+                };
+                alert(errorMessages[event.error] || 'Speech recognition failed. Please try again.');
+            };
+
+            recognition.onend = () => voiceButton.classList.remove('listening');
+
+            voiceButton.addEventListener('click', () => {
+                try {
+                    recognition.start();
+                    voiceButton.classList.add('listening');
+                } catch {
+                    alert('Could not start speech recognition. Please try again.');
+                }
+            });
+
+            locationButton.addEventListener('click', () => {
+                appendMessage("Searching for healthcare facilities near you...", 'user');
+                findHealthcare();
+            });
+        }
+
+        // Event Listeners
+        sendButton.addEventListener('click', sendMessage);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        languageDropdown.addEventListener('change', (e) => {
+            updateLanguage(e.target.value);
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                await loadFAQs();
+                await updateLanguage('en');
+                initializeSpeechRecognition();
+            } catch (error) {
+                console.error('Initialization error:', error);
+            }
+        });
+    </script>
+
+</body>
+
+</html>
